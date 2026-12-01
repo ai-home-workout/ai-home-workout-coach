@@ -6,13 +6,16 @@
 /labels/                       @qorhvkqorhvk
 /extract/                      @qorhvkqorhvk
 /docs/data-collection-guide.md @qorhvkqorhvk
+/analysis/                      @qorhvkqorhvk
 
 # B. 판정 · 평가 (김진성)
 /core/                         @Jinsung2323
 /eval/                         @Jinsung2323
+/docs/results.md               @Jinsung2323
 
 # C. 웹 앱 (강소영)
 /web/                          @soyoung0108
+/docs/webcam-conditions.md     @soyoung0108
 
 # D. 게임 · 통합 (손연우)
 /web/src/game/                   @SYW77
