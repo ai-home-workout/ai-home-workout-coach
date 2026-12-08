@@ -95,14 +95,14 @@
 
 **로그인한 사람의 역할에 해당하는 폴더만 수정해요.** 남의 폴더 수정이 필요하면 코드를 고치지 말고, 무엇을 왜 바꿔야 하는지 사용자에게 알려요.
 
-| 역할                    | 폴더                                                                                                                        |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| A. 데이터 (최지민)      | `data/`, `labels/`, `extract/`, `docs/data-collection-guide.md`                                                             |
-| B. 판정 · 평가 (김진성) | `core/`, `eval/`                                                                                                            |
-| C. 웹 앱 (강소영)       | `web/` (`web/src/game/` 제외)                                                                                               |
-| D. 게임 · 통합 (손연우) | `web/src/game/`, `docs/game-design.md`, `docs/mentoring/`, 루트 문서 · 설정(`AGENTS.md`, `TeamRules.md`, `package.json` 등) |
-| 공동 (계약)             | `shared/`, `fixtures/`                                                                                                      |
-| 공동 (문서)             | `docs/tasks.md`(체크 표시는 각자 자기 할 일만), `README.md`                                                                 |
+| 역할                    | 폴더                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. 데이터 (최지민)      | `data/`, `labels/`, `extract/`, `analysis/`, `docs/data-collection-guide.md`                                                                                                                         |
+| B. 판정 · 평가 (김진성) | `core/`, `eval/`, `docs/results.md`                                                                                                                                                                  |
+| C. 웹 앱 (강소영)       | `web/` (`web/src/game/` 제외), `docs/webcam-conditions.md`                                                                                                                                           |
+| D. 게임 · 통합 (손연우) | `web/src/game/`, `docs/game-design.md`, `docs/mentoring/`, 루트 문서 · 설정(`AGENTS.md`, `TeamRules.md`, `package.json` 등). UI 개선(D6) 때는 `web/` 화면 파일도 고칠 수 있어요(강소영과 협의 후 PR) |
+| 공동 (계약)             | `shared/`, `fixtures/`                                                                                                                                                                               |
+| 공동 (문서)             | `docs/tasks.md`(체크 표시는 각자 자기 할 일만), `README.md`                                                                                                                                          |
 
 역할을 바꾸면 이 파일의 로그인 표 · 폴더 표, `docs/tasks.md`, `.github/CODEOWNERS`를 같이 고쳐요.
 
