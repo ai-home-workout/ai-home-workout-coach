@@ -8,6 +8,7 @@
 
 - [C8] 나쁜 웹캠 조건 실험 (스무딩 전): 정상 기준 · 어두운 조명 · 먼 거리 · 몸 일부 가림 · 역광 5개 조건 측정 및 보류 횟수 정정, `docs/webcam-conditions.md`에 정리
 - [C9] 스무딩 실시간 비교: 운동 화면 `?smooth=0` 옵션 추가(`4b440d5`) 후 B10 스무딩 적용 전후 5개 조건 비교 결과를 `docs/webcam-conditions.md`에 정리
+- [C6] 운동 기록 저장 구현: 브라우저 `localStorage`(`workout:history`) 저장 모듈 · 단위 테스트(5개) · **운동 기록** 탭(`?tab=history`) 구현 및 가짜 이벤트 모드로 저장 · 새로고침 유지 · 삭제 동작 확인
 
 **수치 · 결정**
 
@@ -25,8 +26,12 @@
 
 **다음 할 일**
 
-- C6 운동 기록 저장
 - T3 통합 확인 (B8 · D3 완료 후)
+- C10 최종 점검 (T3 후 노트북 · 스마트폰에서 운동 · 기록 · 게임 화면 확인)
+
+**막힌 것 · 다른 사람에게 요청**
+
+- @SYW77 운동 기록 저장 키(`workout:history`)와 JSON 항목(`date`, `sets`, `repsPerSet`, `valid`, `error`, `held`, `errorCounts`, `bestCombo`)을 `web/src/history/storage.js`에 맞춰 두었어요. D3 게임 저장과 연동할 때 참고해 주세요.
 
 ## 2026-11-26
 
