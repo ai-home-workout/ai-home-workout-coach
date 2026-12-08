@@ -42,7 +42,15 @@ export function createSquatJudge(config, { view = 'side', aspect = 1 } = {}) {
             : right.angle;
       lastInfo = { kneeDeg, side };
 
-      const seg = segmenter.push(frame.t, kneeDeg);
+      // 무릎 각도에 쓰는 관절이 안 잡힌 프레임은 스무딩 창에 넣지 않아요.
+      // 분할에는 원래 값을 써서, 가려진 반복도 보류로 이어지게 해요
+      const visibility =
+        view === 'front'
+          ? Math.min(left.visibility, right.visibility)
+          : side === 'left'
+            ? left.visibility
+            : right.visibility;
+      const seg = segmenter.push(frame.t, kneeDeg, visibility >= config.minVisibility);
       if (!seg) return null;
       const repFrames = buffer.filter((f) => f.t >= seg.start && f.t <= seg.end);
       return judgeRep(repFrames, seg, config, view, { aspect });
