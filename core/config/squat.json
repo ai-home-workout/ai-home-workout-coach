@@ -4,7 +4,8 @@
   "segment": {
     "startBelowKneeDeg": 160,
     "endAboveKneeDeg": 165,
-    "minSegmentMs": 200
+    "minSegmentMs": 400,
+    "medianWindow": 3
   },
   "rules": {
     "shallow_depth": { "maxBottomKneeDeg": 100 },
