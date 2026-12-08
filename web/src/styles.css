@@ -311,3 +311,65 @@ button.link {
   max-height: 60vh;
   width: auto;
 }
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.history-header h2 {
+  margin: 0 0 4px;
+}
+.history-empty {
+  margin: 20px 0 4px;
+  color: #5a6270;
+}
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.history-summary .stat {
+  background: #f4f6f8;
+  border-radius: 8px;
+  padding: 12px;
+}
+.history-summary .stat span {
+  display: block;
+  font-size: 0.8rem;
+  color: #5a6270;
+  margin-bottom: 4px;
+}
+.history-summary .stat strong {
+  font-size: 1.25rem;
+}
+.history-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e5e8ec;
+}
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+.history-counts {
+  margin: 6px 0 0;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}

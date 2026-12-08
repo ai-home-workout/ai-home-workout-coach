@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { errorLabels } from '../../../shared/contracts.js';
 import { appConfig } from '../appConfig.js';
 import { createFakeEventSource } from '../fakeEvents.js';
+import { saveWorkoutRecord } from '../history/storage.js';
 import { createCameraEventSource } from '../pose/cameraEvents.js';
 import { createReplayEventSource } from '../pose/replayEvents.js';
 
-export default function WorkoutScreen({ plan, onExit }) {
+export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [source, setSource] = useState(plan.source ?? appConfig.eventSource);
@@ -50,19 +51,30 @@ export default function WorkoutScreen({ plan, onExit }) {
           : createFakeEventSource(options);
 
     let comboNow = 0;
+    let bestComboNow = 0;
+    const totalsNow = { valid: 0, error: 0, held: 0 };
+    const errorCountsNow = {};
+    let savedRecord = false;
     const onEvent = (e) => {
       if (e.type === 'rep') {
         setCount(e.count);
         if (e.held) {
+          totalsNow.held += 1;
           setTotals((s) => ({ ...s, held: s.held + 1 }));
           return; // 보류는 콤보를 끊지 않아요 (안내는 뒤따르는 hold 이벤트로)
         }
         if (e.valid) {
           comboNow += 1;
+          bestComboNow = Math.max(bestComboNow, comboNow);
+          totalsNow.valid += 1;
           setTotals((s) => ({ ...s, valid: s.valid + 1 }));
           setMessage({ kind: 'good', text: '좋아요! 정확한 자세예요' });
         } else {
           comboNow = 0;
+          totalsNow.error += 1;
+          for (const type of e.errorTypes ?? []) {
+            errorCountsNow[type] = (errorCountsNow[type] ?? 0) + 1;
+          }
           setTotals((s) => ({ ...s, error: s.error + 1 }));
           setMessage({ kind: 'error', text: `${errorLabels(e.errorTypes)} · ${e.reason}` });
         }
@@ -73,8 +85,23 @@ export default function WorkoutScreen({ plan, onExit }) {
       } else if (e.type === 'rest') {
         setRest(e.reason);
       } else if (e.type === 'setDone') {
-        if (e.set >= e.totalSets) setFinished(true);
-        else setSet(e.set + 1);
+        if (e.set >= e.totalSets) {
+          if (!savedRecord) {
+            savedRecord = true;
+            saveWorkoutRecord({
+              exercise: plan.exercise,
+              view: plan.view,
+              sets: plan.sets,
+              repsPerSet: plan.reps,
+              ...totalsNow,
+              errorCounts: errorCountsNow,
+              bestCombo: bestComboNow,
+            });
+          }
+          setFinished(true);
+        } else {
+          setSet(e.set + 1);
+        }
         setCount(0);
       }
     };
@@ -90,9 +117,17 @@ export default function WorkoutScreen({ plan, onExit }) {
           정상 {totals.valid}회 · 오류 {totals.error}회 · 판정 보류 {totals.held}회
         </p>
         {appConfig.gameEnabled && <p>최고 콤보 {bestCombo}</p>}
-        <button className="primary" onClick={onExit}>
-          처음으로
-        </button>
+        <p className="note">운동 기록이 이 브라우저에 저장되었어요.</p>
+        <div className="actions">
+          {onOpenHistory && (
+            <button className="primary" onClick={onOpenHistory}>
+              운동 기록 보기
+            </button>
+          )}
+          <button className={onOpenHistory ? '' : 'primary'} onClick={onExit}>
+            처음으로
+          </button>
+        </div>
       </section>
     );
   }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import HistoryScreen from './components/HistoryScreen.jsx';
 import LabelScreen from './components/LabelScreen.jsx';
 import RecordScreen from './components/RecordScreen.jsx';
 import SetupScreen from './components/SetupScreen.jsx';
@@ -6,11 +7,12 @@ import WorkoutScreen from './components/WorkoutScreen.jsx';
 
 const TABS = [
   { id: 'workout', label: '운동' },
+  { id: 'history', label: '운동 기록' },
   { id: 'record', label: '데이터 녹화' },
   { id: 'label', label: '라벨링' },
 ];
 
-// 첫 탭은 URL로 고를 수 있어요: ?tab=record, ?tab=label
+// 첫 탭은 URL로 고를 수 있어요: ?tab=history, ?tab=record, ?tab=label
 const initialTab = new URLSearchParams(globalThis.location?.search ?? '').get('tab') ?? 'workout';
 
 export default function App() {
@@ -39,11 +41,19 @@ export default function App() {
           ))}
         </nav>
       </header>
+      {tab === 'history' && <HistoryScreen />}
       {tab === 'record' && <RecordScreen />}
       {tab === 'label' && <LabelScreen />}
       {tab === 'workout' &&
         (plan ? (
-          <WorkoutScreen plan={plan} onExit={() => setPlan(null)} />
+          <WorkoutScreen
+            plan={plan}
+            onExit={() => setPlan(null)}
+            onOpenHistory={() => {
+              setPlan(null);
+              setTab('history');
+            }}
+          />
         ) : (
           <SetupScreen onStart={setPlan} />
         ))}
