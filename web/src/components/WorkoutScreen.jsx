@@ -24,10 +24,12 @@ export default function WorkoutScreen({ plan, onExit }) {
 
   useEffect(() => {
     const options = { repsPerSet: plan.reps, sets: plan.sets, view: plan.view };
+    const smooth = appConfig.smoothEnabled;
     const eventSource =
       source === 'camera'
         ? createCameraEventSource({
             ...options,
+            smooth,
             video: videoRef.current,
             canvas: canvasRef.current,
             modelUrl: appConfig.modelUrl,
@@ -39,7 +41,12 @@ export default function WorkoutScreen({ plan, onExit }) {
             onStats: setStats,
           })
         : source === 'replay'
-          ? createReplayEventSource({ ...options, canvas: canvasRef.current, onStats: setStats })
+          ? createReplayEventSource({
+              ...options,
+              smooth,
+              canvas: canvasRef.current,
+              onStats: setStats,
+            })
           : createFakeEventSource(options);
 
     let comboNow = 0;
@@ -111,6 +118,7 @@ export default function WorkoutScreen({ plan, onExit }) {
             {stats.fps.toFixed(0)} FPS
             {source === 'camera' && ` · 지연 ${stats.latencyMs.toFixed(0)}ms`}
             {stats.kneeDeg !== null && ` · 무릎 ${stats.kneeDeg.toFixed(0)}°`}
+            {` · 스무딩 ${appConfig.smoothEnabled ? '켜짐' : '꺼짐'}`}
           </span>
         )}
       </div>

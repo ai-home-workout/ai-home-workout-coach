@@ -7,7 +7,7 @@ import { createJudgePipeline } from './pipeline.js';
 
 /**
  * @param {{
- *   canvas?: HTMLCanvasElement|null, repsPerSet: number, sets: number,
+ *   canvas?: HTMLCanvasElement|null, repsPerSet: number, sets: number, smooth?: boolean,
  *   video?: { view: 'side'|'front', aspect?: number, frames: object[] },
  *   onStats?: (s: object) => void, onReady?: () => void,
  * }} options
@@ -18,13 +18,20 @@ export function createReplayEventSource({
   repsPerSet,
   sets,
   video = sample,
+  smooth = true,
   onStats = () => {},
   onReady = () => {},
 }) {
   return {
     start(onEvent) {
       const aspect = video.aspect ?? 1;
-      const pipeline = createJudgePipeline({ view: video.view, aspect, repsPerSet, sets });
+      const pipeline = createJudgePipeline({
+        view: video.view,
+        aspect,
+        repsPerSet,
+        sets,
+        smooth,
+      });
       const ctx = canvas?.getContext('2d') ?? null;
       if (canvas) {
         canvas.height = 720;
