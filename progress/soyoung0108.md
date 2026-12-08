@@ -9,6 +9,7 @@
 - [C8] 나쁜 웹캠 조건 실험 (스무딩 전): 정상 기준 · 어두운 조명 · 먼 거리 · 몸 일부 가림 · 역광 5개 조건 측정 및 보류 횟수 정정, `docs/webcam-conditions.md`에 정리
 - [C9] 스무딩 실시간 비교: 운동 화면 `?smooth=0` 옵션 추가(`4b440d5`) 후 B10 스무딩 적용 전후 5개 조건 비교 결과를 `docs/webcam-conditions.md`에 정리
 - [C6] 운동 기록 저장 구현: 브라우저 `localStorage`(`workout:history`) 저장 모듈 · 단위 테스트(5개) · **운동 기록** 탭(`?tab=history`) 구현 및 가짜 이벤트 모드로 저장 · 새로고침 유지 · 삭제 동작 확인
+- [T2] 라벨링 완료: P01 · P02 전체 15개 파일(총 106회 반복) 독립 라벨링 후 `labels/soyoung0108.csv` 추가 (`parseLabelsCsv` 형식 확인 통과)
 
 **수치 · 결정**
 
