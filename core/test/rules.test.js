@@ -70,3 +70,20 @@ test('정면: 무릎 간격이 발목 간격보다 많이 좁으면 무릎 모�
   );
   assert.equal(good.valid, true);
 });
+
+test('실시간 판정은 관절이 안 보이는 프레임을 스무딩에서 빼고 분할기에 알려요', () => {
+  const video = loadFixture('side_good');
+  const hidden = {
+    ...video,
+    frames: video.frames.map((f) => ({
+      ...f,
+      landmarks: f.landmarks.map((p) => ({ ...p, visibility: 0.3 })),
+    })),
+  };
+  const off = { ...config, segment: { ...config.segment, medianWindow: 1 } };
+  // 모든 프레임이 안 보이면 스무딩을 켜도 끈 것과 같은 구간이 나오고, 모두 보류예요
+  const results = judgeVideo(hidden, config);
+  assert.deepEqual(results, judgeVideo(hidden, off));
+  assert.equal(results.length, expected.side_good.length);
+  assert.ok(results.every((r) => r.held && !r.valid));
+});
