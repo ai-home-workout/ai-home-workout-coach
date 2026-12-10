@@ -7,13 +7,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"shared/test/*.test.js\" \"core/test/*.test.js\" \"eval/test/*.test.js\" \"web/src/game/*.test.js\" \"web/src/history/*.test.js\"",
+"test": "node --test \"shared/test/*.test.js\" \"core/test/*.test.js\" \"eval/test/*.test.js\" \"web/src/game/*.test.js\" \"web/src/history/*.test.js\" \"analysis/test/*.test.js\"",
     "eval": "node eval/evaluate.js",
     "fixtures": "node fixtures/tools/generate.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "kappa": "node eval/kappa.js",
-    "check:coords": "node shared/check-coords.js"
+    "check:coords": "node shared/check-coords.js",
+    "features": "node analysis/features.js"
   },
   "devDependencies": {
     "prettier": "^3.3.3"
