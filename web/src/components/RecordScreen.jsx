@@ -151,7 +151,7 @@ export default function RecordScreen() {
         {phase === 'countdown' && <div className="countdown">{countdown}</div>}
         {phase === 'recording' && (
           <span className="rec">
-            ● 녹화 중 {elapsed.toFixed(1)}초 {person ? '' : '· 사람이 안 보여요!'}
+            ● 녹화 중 {elapsed.toFixed(1)}초 {person ? '' : '· 사람이 안 보여요'}
           </span>
         )}
         {camera === 'ready' && phase === 'idle' && !person && (

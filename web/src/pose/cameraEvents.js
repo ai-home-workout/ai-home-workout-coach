@@ -5,6 +5,7 @@
 //     FPS와 입력→판정 지연(ms)을 onStats로 알려 줘요(목표 15 FPS 이상, 200ms 이내).
 import { createJudgePipeline } from './pipeline.js';
 import { startPoseStream } from './poseStream.js';
+import { createErrorHighlighter } from './draw.js';
 
 const NO_PERSON_HOLD_MS = 2000; // 사람이 이만큼 안 보이면 안내
 const NO_PERSON_REPEAT_MS = 8000; // 같은 안내를 너무 자주 띄우지 않게
@@ -13,7 +14,7 @@ const NO_PERSON_REPEAT_MS = 8000; // 같은 안내를 너무 자주 띄우지 �
  * @param {{
  *   video: HTMLVideoElement, canvas?: HTMLCanvasElement|null,
  *   view: 'side'|'front', repsPerSet: number, sets: number,
- *   modelUrl?: string, smooth?: boolean,
+ *   modelUrl?: string, smooth?: boolean, highlightErrors?: boolean,
  *   onStats?: (s: { fps: number, latencyMs: number, kneeDeg: number|null }) => void,
  *   onError?: (message: string) => void,
  *   onReady?: () => void,
@@ -28,6 +29,7 @@ export function createCameraEventSource({
   sets,
   modelUrl,
   smooth = true,
+  highlightErrors = true,
   onStats = () => {},
   onError = () => {},
   onReady = () => {},
@@ -35,6 +37,11 @@ export function createCameraEventSource({
   return {
     start(onEvent) {
       let pipeline = null;
+      const highlighter = createErrorHighlighter(); // 틀린 부위를 잠깐 빨갛게
+      const emit = (e) => {
+        highlighter.note(e);
+        onEvent(e);
+      };
       let lastPersonAt = performance.now();
       let lastNoPersonHint = 0;
 
@@ -51,7 +58,7 @@ export function createCameraEventSource({
         onFrame: (frame, now) => {
           if (frame) {
             lastPersonAt = now;
-            for (const e of pipeline.push(frame)) onEvent(e);
+            for (const e of pipeline.push(frame)) emit(e);
           } else if (
             now - lastPersonAt > NO_PERSON_HOLD_MS &&
             now - lastNoPersonHint > NO_PERSON_REPEAT_MS
@@ -64,6 +71,7 @@ export function createCameraEventSource({
           }
         },
         onStats: (s) => onStats({ ...s, kneeDeg: pipeline?.kneeDeg() ?? null }),
+        drawOptions: () => ({ errorTypes: highlightErrors ? highlighter.current() : [] }),
       });
     },
   };
