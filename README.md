@@ -32,7 +32,7 @@ cd web && npm install && npm run dev   # http://localhost:5173
 | 좌표 재생   | 합성 스쿼트 좌표(`fixtures/side_mixed.json`)를 판정 로직에 넣어요. 카메라 없이 확인 · 시연 예비용 |
 | 가짜 이벤트 | 판정 로직 없이 무작위 이벤트로 화면만 확인해요                                                    |
 
-URL 옵션: `?feedback=0`(교정 피드백 끄기), `?game=0`(게임 요소 끄기), `?debug=0`(FPS · 각도 표시 끄기), `?source=replay|fake`(입력 기본값)
+URL 옵션: `?feedback=0`(교정 피드백 · 틀린 관절 강조 · 음성 끄기), `?game=0`(게임 요소 끄기 · 저장 안 함), `?voice=0`(음성 안내만 끄기), `?debug=0`(FPS · 각도 표시 끄기), `?source=replay|fake`(입력 기본값)
 
 평가:
 
