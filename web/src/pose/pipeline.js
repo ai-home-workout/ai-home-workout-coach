@@ -3,15 +3,19 @@ import { createSquatJudge, createSetTracker } from '../../../core/index.js';
 import squatConfig from '../../../core/config/squat.json';
 
 /**
- * @param {{ view: 'side'|'front', aspect: number, repsPerSet: number, sets: number }} options
+ * smooth가 false면 무릎 각도 중앙값 필터를 꺼요(medianWindow 1). core 설정 파일은 그대로 둬요.
+ * @param {{ view: 'side'|'front', aspect: number, repsPerSet: number, sets: number, smooth?: boolean }} options
  * @returns {{ push(frame: object): object[], kneeDeg(): number|null }}
  */
-export function createJudgePipeline({ view, aspect, repsPerSet, sets }) {
-  const judge = createSquatJudge(squatConfig, { view, aspect });
+export function createJudgePipeline({ view, aspect, repsPerSet, sets, smooth = true }) {
+  const config = smooth
+    ? squatConfig
+    : { ...squatConfig, segment: { ...squatConfig.segment, medianWindow: 1 } };
+  const judge = createSquatJudge(config, { view, aspect });
   const tracker = createSetTracker({
     repsPerSet,
     sets,
-    consecutiveErrorsForRest: squatConfig.safety.consecutiveErrorsForRest,
+    consecutiveErrorsForRest: config.safety.consecutiveErrorsForRest,
   });
   return {
     push(frame) {

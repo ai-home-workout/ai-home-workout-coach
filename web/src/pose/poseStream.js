@@ -53,12 +53,14 @@ async function openCamera(video) {
  * - onFrame(frame, now): 새 카메라 프레임마다. 사람이 안 잡히면 frame은 null.
  *   frame.t는 스트림 시작 기준 밀리초
  * - onStats({ fps, latencyMs }): 0.25초마다. latencyMs는 프레임 처리 시작 → onFrame 끝까지
+ * - drawOptions(): 막대 인형을 그릴 때 넘길 옵션(예: { errorTypes })
  * @param {{
  *   video: HTMLVideoElement, canvas?: HTMLCanvasElement|null, modelUrl?: string,
  *   onFrame: (frame: object|null, now: number) => void,
  *   onReady?: (info: { aspect: number }) => void,
  *   onError?: (message: string) => void,
  *   onStats?: (s: { fps: number, latencyMs: number }) => void,
+ *   drawOptions?: () => object,
  * }} options
  * @returns {() => void} 멈추는 함수
  */
@@ -70,6 +72,7 @@ export function startPoseStream({
   onReady = () => {},
   onError = () => {},
   onStats = () => {},
+  drawOptions = () => ({}),
 }) {
   let stopped = false;
   let stream = null;
@@ -122,7 +125,7 @@ export function startPoseStream({
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (lms) drawPose(ctx, lms);
+        if (lms) drawPose(ctx, lms, drawOptions());
       }
       onFrame(frame, now);
 

@@ -2,12 +2,12 @@
 // 카메라 없이 판정 로직 연결을 확인하거나, 시연 때 웹캠이 안 될 때 예비로 써요.
 // 기본은 합성 픽스처(fixtures/side_mixed.json)를 반복 재생해요.
 import sample from '../../../fixtures/side_mixed.json';
-import { drawPose } from './draw.js';
+import { createErrorHighlighter, drawPose } from './draw.js';
 import { createJudgePipeline } from './pipeline.js';
 
 /**
  * @param {{
- *   canvas?: HTMLCanvasElement|null, repsPerSet: number, sets: number,
+ *   canvas?: HTMLCanvasElement|null, repsPerSet: number, sets: number, smooth?: boolean,
  *   video?: { view: 'side'|'front', aspect?: number, frames: object[] },
  *   onStats?: (s: object) => void, onReady?: () => void,
  * }} options
@@ -18,14 +18,23 @@ export function createReplayEventSource({
   repsPerSet,
   sets,
   video = sample,
+  smooth = true,
+  highlightErrors = true,
   onStats = () => {},
   onReady = () => {},
 }) {
   return {
     start(onEvent) {
       const aspect = video.aspect ?? 1;
-      const pipeline = createJudgePipeline({ view: video.view, aspect, repsPerSet, sets });
+      const pipeline = createJudgePipeline({
+        view: video.view,
+        aspect,
+        repsPerSet,
+        sets,
+        smooth,
+      });
       const ctx = canvas?.getContext('2d') ?? null;
+      const highlighter = createErrorHighlighter();
       if (canvas) {
         canvas.height = 720;
         canvas.width = Math.round(720 * aspect);
@@ -44,10 +53,15 @@ export function createReplayEventSource({
         while (index < video.frames.length && video.frames[index].t + loopOffset <= now) {
           const f = video.frames[index];
           const frame = { t: f.t + loopOffset, landmarks: f.landmarks };
-          for (const e of pipeline.push(frame)) onEvent(e);
+          for (const e of pipeline.push(frame)) {
+            highlighter.note(e);
+            onEvent(e);
+          }
           if (ctx) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawPose(ctx, f.landmarks);
+            drawPose(ctx, f.landmarks, {
+              errorTypes: highlightErrors ? highlighter.current() : [],
+            });
           }
           index += 1;
         }
