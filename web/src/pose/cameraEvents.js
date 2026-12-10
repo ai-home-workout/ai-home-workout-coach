@@ -13,7 +13,7 @@ const NO_PERSON_REPEAT_MS = 8000; // 같은 안내를 너무 자주 띄우지 �
  * @param {{
  *   video: HTMLVideoElement, canvas?: HTMLCanvasElement|null,
  *   view: 'side'|'front', repsPerSet: number, sets: number,
- *   modelUrl?: string,
+ *   modelUrl?: string, smooth?: boolean,
  *   onStats?: (s: { fps: number, latencyMs: number, kneeDeg: number|null }) => void,
  *   onError?: (message: string) => void,
  *   onReady?: () => void,
@@ -27,6 +27,7 @@ export function createCameraEventSource({
   repsPerSet,
   sets,
   modelUrl,
+  smooth = true,
   onStats = () => {},
   onError = () => {},
   onReady = () => {},
@@ -43,7 +44,7 @@ export function createCameraEventSource({
         modelUrl,
         onError,
         onReady: ({ aspect }) => {
-          pipeline = createJudgePipeline({ view, aspect, repsPerSet, sets });
+          pipeline = createJudgePipeline({ view, aspect, repsPerSet, sets, smooth });
           lastPersonAt = performance.now();
           onReady();
         },
