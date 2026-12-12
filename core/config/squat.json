@@ -14,7 +14,8 @@
     "too_fast": { "minRepMs": 1400 }
   },
   "hold": {
-    "minVisibleFrameRatio": 0.8
+    "minVisibleFrameRatio": 0.8,
+    "minHeldSegmentMs": 600
   },
   "safety": {
     "consecutiveErrorsForRest": 3

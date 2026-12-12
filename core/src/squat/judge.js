@@ -53,7 +53,11 @@ export function createSquatJudge(config, { view = 'side', aspect = 1 } = {}) {
       const seg = segmenter.push(frame.t, kneeDeg, visibility >= config.minVisibility);
       if (!seg) return null;
       const repFrames = buffer.filter((f) => f.t >= seg.start && f.t <= seg.end);
-      return judgeRep(repFrames, seg, config, view, { aspect });
+      const result = judgeRep(repFrames, seg, config, view, { aspect });
+      // 가려진 동안 각도가 흔들려 생기는 아주 짧은 보류 조각은 반복으로 보지 않아요
+      const minHeldMs = config.hold?.minHeldSegmentMs ?? 0;
+      if (result.held && seg.end - seg.start < minHeldMs) return null;
+      return result;
     },
     reset() {
       segmenter.reset();
