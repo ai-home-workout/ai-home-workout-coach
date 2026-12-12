@@ -87,3 +87,32 @@ test('실시간 판정은 관절이 안 보이는 프레임을 스무딩에서 �
   assert.equal(results.length, expected.side_good.length);
   assert.ok(results.every((r) => r.held && !r.valid));
 });
+
+test('hold.minHeldSegmentMs보다 짧은 보류 조각은 반복으로 내보내지 않고, 긴 보류와 정상 반복은 그대로예요', () => {
+  const hiddenOf = (name) => {
+    const video = loadFixture(name);
+    return {
+      ...video,
+      frames: video.frames.map((f) => ({
+        ...f,
+        landmarks: f.landmarks.map((p) => ({ ...p, visibility: 0.3 })),
+      })),
+    };
+  };
+  const withMin = (ms) => ({ ...config, hold: { ...config.hold, minHeldSegmentMs: ms } });
+  const hidden = hiddenOf('side_good');
+  const all = judgeVideo(hidden, withMin(0));
+  assert.ok(all.length > 0 && all.every((r) => r.held));
+  // 키가 없으면(0과 같아요) 기존처럼 모두 내보내요
+  const noKey = { ...config, hold: { minVisibleFrameRatio: config.hold.minVisibleFrameRatio } };
+  assert.deepEqual(judgeVideo(hidden, noKey), all);
+  // 모든 보류보다 큰 값이면 하나도 내보내지 않아요
+  assert.equal(judgeVideo(hidden, withMin(1e9)).length, 0);
+  // 보류 구간 길이 중간값으로 자르면 그보다 짧은 것만 빠져요
+  const lens = all.map((r) => r.end - r.start).sort((a, b) => a - b);
+  const cut = lens[lens.length - 1];
+  assert.equal(judgeVideo(hidden, withMin(cut)).length, lens.filter((l) => l >= cut).length);
+  // 정상 반복(보류 아님)은 값이 아무리 커도 빠지지 않아요
+  const visible = judgeVideo(loadFixture('side_good'), withMin(1e9));
+  assert.equal(visible.length, expected.side_good.length);
+});
