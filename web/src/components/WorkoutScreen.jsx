@@ -16,8 +16,10 @@ import {
 import { loadProfile, saveProfile } from '../game/gameStorage.js';
 import { GameSummary } from '../game/GameViews.jsx';
 import { phraseFor, speak, stopSpeaking } from '../voice.js';
-
-const voiceOn = appConfig.feedbackEnabled && appConfig.voiceEnabled;
+import { playDing, playSetClear } from '../game/effects.js';
+import Celebration from '../game/Celebration.jsx';
+import { sfxAllowed, useSoundPrefs, voiceAllowed } from '../soundPrefs.js';
+import SoundToggles from './SoundToggles.jsx';
 
 /** 게임 요소가 켜져 있으면 이번 운동을 누적 진행에 저장하고 요약을 돌려줘요 */
 function saveGame(session) {
@@ -42,9 +44,13 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState({ key: 0, kind: '' }); // 반복마다 카운트를 색으로 번쩍
   const [gameSummary, setGameSummary] = useState(null);
+  const [burst, setBurst] = useState(0); // 세트 완료 폭죽
   const [message, setMessage] = useState(null); // { kind: 'good'|'error'|'hold', text }
   const [rest, setRest] = useState(null);
   const [finished, setFinished] = useState(false);
+  const [sound, toggleSound] = useSoundPrefs(); // { sfx, voice } 설정 화면에서 고른 값으로 시작해요
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
 
   useEffect(() => {
     const options = { repsPerSet: plan.reps, sets: plan.sets, view: plan.view };
@@ -80,6 +86,8 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
     const errorCountsNow = {};
     let savedRecord = false;
     const onEvent = (e) => {
+      const voiceOn = voiceAllowed && soundRef.current.voice;
+      const sfxOn = sfxAllowed && soundRef.current.sfx;
       if (voiceOn) speak(phraseFor(e));
       gameRef.current = reduceSession(gameRef.current, e);
       setCombo(gameRef.current.combo);
@@ -94,6 +102,7 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
           return; // 보류는 콤보를 끊지 않아요 (안내는 뒤따르는 hold 이벤트로)
         }
         if (e.valid) {
+          if (sfxOn) playDing();
           totalsNow.valid += 1;
           setTotals((s) => ({ ...s, valid: s.valid + 1 }));
           setMessage({ kind: 'good', text: '좋아요 · 정확한 자세예요' });
@@ -110,6 +119,11 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
       } else if (e.type === 'rest') {
         setRest(e.reason);
       } else if (e.type === 'setDone') {
+        if (sfxOn) {
+          // 띵동 뒤에 폭죽이 올라가고(휘파람), 0.45초 뒤 터지는 순간에 화면 폭죽도 터져요
+          setTimeout(playSetClear, 250);
+          setTimeout(() => setBurst((b) => b + 1), 700);
+        }
         if (e.set >= e.totalSets) {
           if (!savedRecord) {
             savedRecord = true;
@@ -157,6 +171,7 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
   if (finished) {
     return (
       <section className="card finish">
+        <Celebration burst={burst} />
         <h2>운동 완료</h2>
         <ul className="finish-stats">
           <li className="valid">
@@ -190,6 +205,7 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
 
   return (
     <section className="workout">
+      <Celebration burst={burst} />
       <div className="camera">
         <video ref={videoRef} playsInline muted />
         <canvas ref={canvasRef} />
@@ -238,9 +254,12 @@ export default function WorkoutScreen({ plan, onExit, onOpenHistory }) {
         {appConfig.feedbackEnabled && message && (
           <p className={`message ${message.kind}`}>{message.text}</p>
         )}
-        <button className="exit" onClick={exit}>
-          그만하기
-        </button>
+        <div className="hud-actions">
+          <SoundToggles sound={sound} onToggle={toggleSound} />
+          <button className="exit" onClick={exit}>
+            그만하기
+          </button>
+        </div>
       </div>
 
       {rest && (

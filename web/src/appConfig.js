@@ -6,6 +6,7 @@
 //   ?debug=0      FPS · 지연 · 무릎 각도 표시 끄기
 //   ?smooth=0     무릎 각도 스무딩(중앙값 필터) 끄기 · C9 전후 비교용
 //   ?voice=0      음성 안내 끄기 (피드백을 끄면 음성도 꺼져요)
+//   ?sfx=0        효과음 · 폭죽 끄기 (게임 요소를 끄면 같이 꺼져요)
 const params = new URLSearchParams(globalThis.location?.search ?? '');
 const flag = (key, fallback) => (params.has(key) ? params.get(key) !== '0' : fallback);
 
@@ -17,4 +18,5 @@ export const appConfig = Object.freeze({
   debug: flag('debug', true),
   smoothEnabled: flag('smooth', true),
   voiceEnabled: flag('voice', true),
+  sfxEnabled: flag('sfx', true),
 });
