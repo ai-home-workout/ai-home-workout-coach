@@ -2,16 +2,16 @@
   "exercise": "squat",
   "minVisibility": 0.5,
   "segment": {
-    "startBelowKneeDeg": 160,
+    "startBelowKneeDeg": 157,
     "endAboveKneeDeg": 165,
     "minSegmentMs": 400,
     "medianWindow": 3
   },
   "rules": {
-    "shallow_depth": { "maxBottomKneeDeg": 100 },
+    "shallow_depth": { "maxBottomKneeDeg": 95 },
     "excessive_lean": { "maxTorsoLeanDeg": 45 },
     "knee_valgus": { "minKneeToAnkleWidthRatio": 0.8 },
-    "too_fast": { "minRepMs": 800 }
+    "too_fast": { "minRepMs": 1400 }
   },
   "hold": {
     "minVisibleFrameRatio": 0.8
