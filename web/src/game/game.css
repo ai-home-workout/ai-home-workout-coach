@@ -116,3 +116,13 @@
   font-size: 13px;
   color: var(--text, #ededed);
 }
+
+/* 세트 완료 폭죽 (Celebration.jsx) */
+.celebration {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 20;
+}

@@ -5,6 +5,9 @@ import { EXERCISES, LEVELS, LIMITS, clamp } from '../guide.js';
 import { dateKey, profileOverview } from '../game/gameLogic.js';
 import { loadProfile } from '../game/gameStorage.js';
 import { GameOverview } from '../game/GameViews.jsx';
+import { unlockAudio } from '../game/effects.js';
+import { useSoundPrefs } from '../soundPrefs.js';
+import SoundToggles, { hasSoundToggles } from './SoundToggles.jsx';
 
 const SOURCES = [
   { id: 'camera', label: '웹캠' },
@@ -18,6 +21,7 @@ export default function SetupScreen({ onStart }) {
   const [sets, setSets] = useState(LEVELS.beginner.sets);
   const [reps, setReps] = useState(LEVELS.beginner.reps);
   const [source, setSource] = useState(appConfig.eventSource);
+  const [sound, toggleSound] = useSoundPrefs();
   const overview = useMemo(
     () => (appConfig.gameEnabled ? profileOverview(loadProfile(), dateKey(new Date())) : null),
     [],
@@ -29,7 +33,8 @@ export default function SetupScreen({ onStart }) {
     setReps(LEVELS[id].reps);
   };
 
-  const start = () =>
+  const start = () => {
+    unlockAudio(); // 이 클릭 덕분에 운동 중 효과음이 막히지 않아요
     onStart({
       exercise,
       view: 'side', // 정면 판정은 아직 준비 중이에요
@@ -37,6 +42,7 @@ export default function SetupScreen({ onStart }) {
       sets: clamp(sets, LIMITS.sets),
       reps: clamp(reps, LIMITS.reps),
     });
+  };
 
   return (
     <div className="setup">
@@ -112,6 +118,15 @@ export default function SetupScreen({ onStart }) {
             </label>
           </div>
         </fieldset>
+
+        {hasSoundToggles && (
+          <fieldset>
+            <legend>소리</legend>
+            <div className="sound-toggles">
+              <SoundToggles sound={sound} onToggle={toggleSound} />
+            </div>
+          </fieldset>
+        )}
 
         <div className="setup-start">
           <button className="primary" onClick={start}>

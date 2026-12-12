@@ -465,9 +465,27 @@ label.disabled {
   border-left-color: var(--hold);
   background: var(--hold-soft);
 }
-.hud .exit {
+.hud-actions {
   margin-top: auto;
-  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 효과음 · 음성 안내 켜기/끄기 (설정 화면 · 운동 화면): 꺼지면 글자가 흐려져요 */
+.sound-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button.toggle {
+  font-size: 14px;
+}
+button.toggle[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+button.toggle[aria-pressed='false'] {
+  color: var(--muted);
 }
 
 /* 시그니처: 바닥 라인 테이프 눈금. 정상 반복마다 한 칸씩 채워져요 */
@@ -852,4 +870,12 @@ button.link {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 16px;
+}
+/* 완료 화면: "처음으로"도 "운동 기록 보기"와 같은 크기 */
+.finish .actions button {
+  height: 48px;
+  padding: 0 24px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
 }
